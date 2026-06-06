@@ -1,0 +1,6 @@
+if SHIELD_BLE_SWITCH
+
+config ZMK_KEYBOARD_NAME
+    default "BLE Switch"
+
+endif

@@ -1,0 +1,8 @@
+file_format: "1"
+id: ble_switch
+name: BLE Switch Interface
+type: shield
+features:
+  - keys
+  - underglow
+siblings: []

@@ -1,0 +1,54 @@
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/rgb.h>
+
+/ {
+    behaviors {
+        /*
+         * D7: kurzer Druck → DOWN-Taste
+         *     5 Sekunden halten → System-Ebene aktiv (für Betreuer)
+         * flavor = hold-preferred: nach tapping-term-ms gilt es als Hold,
+         * auch wenn die Taste noch gedrückt ist.
+         */
+        lt5s: layer_tap_5s {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <5000>;
+            flavor = "hold-preferred";
+            bindings = <&mo>, <&kp>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        /* Ebene 0: Normale Schalter-Aktionen für Switch Control / Switch Access */
+        default_layer {
+            bindings = <
+                &kp SPACE       /* D0 – Auswählen (primäre Aktion) */
+                &kp RET         /* D1 – Bestätigen */
+                &kp TAB         /* D2 – Weiterschalten */
+                &kp ESC         /* D3 – Abbrechen / Zurück */
+                &kp LEFT        /* D4 – Links */
+                &kp RIGHT       /* D5 – Rechts */
+                &kp UP          /* D6 – Oben */
+                &lt5s 1 DOWN    /* D7 – kurz: Unten | 5 s halten: System-Ebene */
+            >;
+        };
+
+        /* Ebene 1: System-Funktionen (nur für Betreuer, via D7 halten) */
+        system_layer {
+            bindings = <
+                &bt BT_CLR      /* D0 – Pairing löschen → Gerät wirbt neu */
+                &bootloader     /* D1 – Bootloader/DFU zum Flashen */
+                &trans          /* D2 – frei (später: z. B. Sleep erzwingen) */
+                &trans          /* D3 – frei */
+                &trans          /* D4 – frei */
+                &trans          /* D5 – frei */
+                &trans          /* D6 – frei */
+                &trans          /* D7 – Haltetaste selbst, keine Aktion */
+            >;
+        };
+    };
+};

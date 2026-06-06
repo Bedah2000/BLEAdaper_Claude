@@ -1,0 +1,74 @@
+#include <dt-bindings/zmk/matrix_transform.h>
+#include <dt-bindings/led/led.h>
+
+/* Pinctrl für WS2812 via SPI-MOSI an D8 = P1.13 */
+&pinctrl {
+    spi3_default: spi3_default {
+        group1 {
+            psels = <NRF_PSEL(SPIM_MOSI, 1, 13)>;
+        };
+    };
+    spi3_sleep: spi3_sleep {
+        group1 {
+            psels = <NRF_PSEL(SPIM_MOSI, 1, 13)>;
+            low-power-enable;
+        };
+    };
+};
+
+/* SPI3 treibt den WS2812-Datenpin */
+&spi3 {
+    compatible = "nordic,nrf-spim";
+    status = "okay";
+    pinctrl-0 = <&spi3_default>;
+    pinctrl-1 = <&spi3_sleep>;
+    pinctrl-names = "default", "sleep";
+
+    led_strip: ws2812@0 {
+        compatible = "worldsemi,ws2812-spi";
+        reg = <0>;
+        spi-max-frequency = <4000000>;
+        chain-length = <1>;       /* nur 1 LED */
+        spi-one-frame = <0x70>;
+        spi-zero-frame = <0x40>;
+        /* WS2812 überträgt GRB, nicht RGB */
+        color-mapping = <LED_COLOR_ID_GREEN
+                         LED_COLOR_ID_RED
+                         LED_COLOR_ID_BLUE>;
+    };
+};
+
+/ {
+    chosen {
+        zmk,kscan = &kscan0;
+        zmk,matrix_transform = &default_transform;
+        zmk,underglow = &led_strip;
+    };
+
+    /* 1×8-Matrix: eine Zeile, acht Spalten */
+    default_transform: keymap_transform_0 {
+        compatible = "zmk,matrix-transform";
+        columns = <8>;
+        rows = <1>;
+        map = <
+            RC(0,0) RC(0,1) RC(0,2) RC(0,3)
+            RC(0,4) RC(0,5) RC(0,6) RC(0,7)
+        >;
+    };
+
+    kscan0: kscan {
+        compatible = "zmk,kscan-gpio-direct";
+        wakeup-source; /* Aufwachen aus Deep Sleep */
+
+        input-gpios
+            = <&gpio0 2  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>  /* D0 – Buchse 1 */
+            , <&gpio0 3  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>  /* D1 – Buchse 2 */
+            , <&gpio0 28 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>  /* D2 – Buchse 3 */
+            , <&gpio0 29 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>  /* D3 – Buchse 4 */
+            , <&gpio0 4  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>  /* D4 – Buchse 5 */
+            , <&gpio0 5  (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>  /* D5 – Buchse 6 */
+            , <&gpio1 11 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>  /* D6 – Buchse 7 */
+            , <&gpio1 12 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>  /* D7 – Buchse 8 / Haltetaste (System-Ebene) */
+            ;
+    };
+};
